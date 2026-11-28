@@ -17,7 +17,9 @@ REM   mixB gpu   11480 MiB  81-87 t/s     mixC cpu3  10667 MiB  72 t/s
 REM                                       mixC cpu4  10281 MiB  69 t/s
 REM   the old build with mixB cpu2: 10433 MiB, 65 t/s
 REM gpu placement only fits with under 600 MiB of desktop VRAM in use, so auto never picks it.
-REM Vision checked: test image read correctly in 2.5 s, no extra VRAM. Not checked: contexts above 64k.
+REM Vision checked: test image read correctly in 2.5 s, no extra VRAM.
+REM 128k context (2026-11-28): +154 MiB over 64k, a 100k-token prompt decoded at about 42 t/s, no spill.
+REM --no-reasoning-preserve drops earlier turns' thinking from the prompt, so agent sessions fill the context much more slowly.
 REM ============================================================
 
 set "PORT_ARG=%1"
@@ -25,7 +27,7 @@ if "%PORT_ARG%"=="" set "PORT_ARG=9300"
 
 set "QUANT=mixC"
 set "PLACE=auto"
-set "CTX=65536"
+set "CTX=131072"
 set "KV=q4_0"
 set "EFFORT=high"
 set "BUDGET=10000"
@@ -37,6 +39,7 @@ if not "%PECERA_PLACE%"=="" set "PLACE=%PECERA_PLACE%"
 if not "%PECERA_BUDGET%"=="" set "BUDGET=%PECERA_BUDGET%"
 if not "%PECERA_EFFORT%"=="" set "EFFORT=%PECERA_EFFORT%"
 if not "%PECERA_VISION%"=="" set "VISION=%PECERA_VISION%"
+if not "%PECERA_CTX%"=="" set "CTX=%PECERA_CTX%"
 
 set "ROOT=%~dp0.."
 set "MODELS=C:\Llama\inkling-fast\models"
@@ -61,10 +64,15 @@ set "WARN=10500"
 set "PLACE=cpu4"
 if %FREE% GEQ 10950 set "PLACE=cpu3"
 if %FREE% GEQ 11350 set "PLACE=cpu2"
+REM Above 64k the compute buffers grow with the prompt, so auto moves one more block to the CPU.
+REM Measured at 128k (2026-11-28): cpu4 67.9 t/s short but 36.9 t/s with a 40k prompt (spill), cpu5 63.8 and 58.0.
+if %CTX% LEQ 65536 goto place_set
+if /i "%PLACE%"=="cpu4" (set "PLACE=cpu5") else if /i "%PLACE%"=="cpu3" (set "PLACE=cpu4") else if /i "%PLACE%"=="cpu2" (set "PLACE=cpu3")
 :place_set
 set "OTPAT=22|23"
 if /i "%PLACE%"=="cpu3" set "OTPAT=21|22|23"
 if /i "%PLACE%"=="cpu4" set "OTPAT=20|21|22|23"
+if /i "%PLACE%"=="cpu5" set "OTPAT=19|20|21|22|23"
 set OT=-ot "blk\.(%OTPAT%)\.ffn_.*_exps=CPU"
 if /i "%PLACE%"=="gpu" set "OT="
 echo Free VRAM %FREE% MiB, model %QUANT%, expert placement %PLACE%
@@ -88,6 +96,7 @@ echo ============================================================
   -fa on ^
   -ctk %KV% -ctv %KV% ^
   --no-context-shift ^
+  --no-reasoning-preserve ^
   -t 8 ^
   --jinja ^
   --chat-template-kwargs "{\"reasoning_effort\":\"%EFFORT%\"}" ^
