@@ -1,7 +1,7 @@
 {
  "exe": "/home/seraph887/polystrata-lean/terminal/engine-poly/strata-poly",
  "args": ["--model", "/home/seraph887/models/iq3s.gguf", "--draft-model", "/home/seraph887/models/dflash2-ps.gguf",
-          "--max-context", "131072", "--kv", "fp8", "--vram-pool", "--loop-bf16", "--prompt-batch", "2048",
+          "--max-context", "131072", "--vram-reserve-mib", "1536", "--kv", "fp8", "--vram-pool", "--loop-bf16", "--prompt-batch", "2048",
           "--lock-experts", "--threads", "8", "--window", "4", "--lookup", "3",
           "--expert-profile", "/home/seraph887/PolyStrata-data/packs/inkling-iq3s/expert-profile.txt",
           "--conversation-cache-mib", "3072", "--conversation-cache-slots", "4"],
