@@ -230,3 +230,17 @@ File from ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF (revision f0da109, 10.64 GiB, 
 | GSQ IQ3_S, blocks 20-23 on CPU | 0.0412 | 91.4% | 68.9 | 64.5 | 1,363 | 11,838 |
 
 On our engine the GSQ file is no faster than mixC at the same placement and is slightly further from Q8_0 on wikitext. ISTA reports 99.2% of the base model's task average on AIME25, GPQA-Diamond and LiveCodeBench v6, which KLD does not measure. The 109.6 t/s in carteakey's post comes from PolyStrata's dynamic expert cache and DFlash2, not from the file. mixC stays the default.
+
+## PolyStrata (carteakey/polystrata-lean fd9486a) in WSL2, GSQ-RCO IQ3_S + DFlash2 (2026-11-28)
+
+Ubuntu 24.04 in WSL2 (22 GB, 16 threads), CUDA 12.5, strata-poly built for sm_89. Drafter: our DFlash2 GGUF with BF16 selector codebooks padded to 201,024 rows and dflash.vocab_size added (pecera\draft\draft_for_polystrata.py). Flags as in carteakey's post, 128k context. 2,326 of 3,072 experts in VRAM. Scripts in pecera\polystrata.
+
+| Probe | PolyStrata | llama.cpp mixC (cpu5, 128k) |
+|---|---|---|
+| Greedy code, 1,500 tokens | 141-142 t/s | about 64 |
+| Chat, temperature 1.0 | 96.9 t/s | 63.8 |
+| Reply after an 8.7k prompt, temp 1.0 | 87.4 t/s | 58.0 (40k prompt) |
+| Prefill (8.7k prompt) | about 2,380 t/s | about 930 |
+| GSM8K 40 | 38 | 40 |
+
+GSM8K answers used about 364 completion tokens on PolyStrata against 628 on llama.cpp, so the thinking is shorter by default. HumanEval 40 ran but is not graded yet: Docker Desktop failed to start after the WSL settings change.
