@@ -4,7 +4,7 @@
           "--max-context", "131072", "--vram-reserve-mib", "1536", "--kv", "fp8", "--vram-pool", "--loop-bf16", "--prompt-batch", "2048",
           "--lock-experts", "--threads", "8", "--window", "4", "--lookup", "3",
           "--expert-profile", "/home/seraph887/PolyStrata-data/packs/inkling-iq3s/expert-profile.txt",
-          "--conversation-cache-mib", "3072", "--conversation-cache-slots", "4"],
+          "--conversation-cache-mib", "3072", "--conversation-cache-slots", "4", "--prompt-cache", "0"],
  "env": {"STRATA_PREFILL_NVFP4": "w4a8", "STRATA_PREFILL_IQ1S": "int8", "STRATA_INK_FAST_CTRL": "1",
          "STRATA_INK_PRESTAGE": "0", "STRATA_FORCE_BLOCK_DRAFT": "1"},
  "cwd": "/home/seraph887/polystrata-lean/terminal",
