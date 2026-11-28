@@ -217,3 +217,16 @@ Same experts as mixC, only the non-expert tensors and the output head change. KL
 | mixC-d4o5 (Q4_K_M, Q5_K head) | 10.61 | 0.0420 | 91.3% | 71.3 | 65.4 | 11,422 |
 
 One pass each, so the speed differences are small and not confirmed.
+
+## ISTA-DASLab GSQ-RCO IQ3_S vs mixC (2026-11-28)
+
+File from ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF (revision f0da109, 10.64 GiB, sha256 checked). Current build, KLD against the Q8_0 reference (50 x 512 wikitext-2), speed from bench.ps1 at 128k.
+
+| File | KLD | Same top | short decode | 6.4k chat decode | prefill | VRAM after |
+|---|---|---|---|---|---|---|
+| mixC, blocks 20-23 on CPU, 64k | 0.0377 | 91.7% | 67.6 | 63.7 | 1,288 | 11,720 |
+| GSQ IQ3_S, blocks 21-22 on CPU | | | 48.6 | 24.4 | 473 | 11,953 (spills) |
+| GSQ IQ3_S, blocks 20-22 on CPU | | | 61.8 | 42.2 | 1,024 | 11,867 (spills) |
+| GSQ IQ3_S, blocks 20-23 on CPU | 0.0412 | 91.4% | 68.9 | 64.5 | 1,363 | 11,838 |
+
+On our engine the GSQ file is no faster than mixC at the same placement and is slightly further from Q8_0 on wikitext. ISTA reports 99.2% of the base model's task average on AIME25, GPQA-Diamond and LiveCodeBench v6, which KLD does not measure. The 109.6 t/s in carteakey's post comes from PolyStrata's dynamic expert cache and DFlash2, not from the file. mixC stays the default.
