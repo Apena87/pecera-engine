@@ -49,5 +49,13 @@
     "mtp":  false,
     "reasoning_effort":  "high",
     "draft_costs":  false,
-    "gpu":  0
+    "gpu":  0,
+    "vision":  {
+                   "exe":  "/home/seraph887/polystrata-lean/terminal/engine-poly/strata-vision",
+                   "mmproj":  "/home/seraph887/models/mmproj-Inkling-2-Mini-BF16.gguf",
+                   "model":  "/home/seraph887/models/iq3s.gguf",
+                   "gpu":  false,
+                   "max_tokens":  300,
+                   "threads":  8
+               }
 }
