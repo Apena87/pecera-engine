@@ -244,3 +244,5 @@ Ubuntu 24.04 in WSL2 (22 GB, 16 threads), CUDA 12.5, strata-poly built for sm_89
 | GSM8K 40 | 38 | 40 |
 
 GSM8K answers used about 364 completion tokens on PolyStrata against 628 on llama.cpp, so the thinking is shorter by default. HumanEval 40 ran but is not graded yet: Docker Desktop failed to start after the WSL settings change.
+
+After a reboot (2026-11-28 evening): HumanEval 40 graded in Docker: 39 (only HumanEval/93 fails; llama.cpp mixC: 37). GSM8K 40 with reasoning_effort high in the server config: 40/40 (593 tokens per answer). PolyStrata learns drafting costs per model and had switched DFlash2 off after the temperature-1.0 GSM8K run (greedy code fell to 37 t/s, 7 drafts in 1,500 tokens). With draft_costs false in the config it drafts again: greedy code 112-115 t/s at medium and high effort.
