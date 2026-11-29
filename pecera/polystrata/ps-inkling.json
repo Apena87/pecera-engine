@@ -57,5 +57,7 @@
                    "gpu":  false,
                    "max_tokens":  300,
                    "threads":  8
-               }
+               },
+    "reasoning_budget_tokens":  4000,
+    "reasoning_loop_recovery":  "recover"
 }
